@@ -140,6 +140,75 @@ mod tests {
         writer.finalize().unwrap();
     }
 
+    /// Writes a mono integer WAV: `lead` silent frames, `tone` frames of a
+    /// square wave at `level_dbfs`, then `tail` silent frames.
+    fn write_int_wav(
+        path: &Path,
+        bits: u16,
+        level_dbfs: f64,
+        lead: usize,
+        tone: usize,
+        tail: usize,
+    ) {
+        let spec = WavSpec {
+            channels: 1,
+            sample_rate: 48_000,
+            bits_per_sample: bits,
+            sample_format: SampleFormat::Int,
+        };
+        let full_scale = (1i64 << (bits - 1)) as f64;
+        let amplitude = (10f64.powf(level_dbfs / 20.0) * full_scale).round() as i32;
+        let mut writer = WavWriter::create(path, spec).unwrap();
+        for _ in 0..lead {
+            writer.write_sample(0i32).unwrap();
+        }
+        for i in 0..tone {
+            let sign = if i % 2 == 0 { 1 } else { -1 };
+            writer.write_sample(sign * amplitude).unwrap();
+        }
+        for _ in 0..tail {
+            writer.write_sample(0i32).unwrap();
+        }
+        writer.finalize().unwrap();
+    }
+
+    #[test]
+    fn integer_wavs_are_normalized_per_bit_depth() {
+        let dir = tempdir().unwrap();
+        for bits in [16, 24, 32] {
+            let path = dir.path().join(format!("int{bits}.wav"));
+            // Tone spans frames 8192..12288 (blocks 16..24) at -50 dBFS.
+            write_int_wav(&path, bits, -50.0, 8192, 4096, 8192);
+
+            let bounds = detect_sample_bounds(&path, -60.0).unwrap();
+            assert_eq!(bounds.total_frames, 20_480, "{bits}-bit");
+            assert_eq!(bounds.start_frame, 8192 - 1024, "{bits}-bit start");
+            assert_eq!(bounds.end_frame, 12_288 + 1024, "{bits}-bit end");
+
+            // A -40 dB threshold sits above the -50 dBFS tone, so the file
+            // counts as silent and the full range is kept. Wrong scaling for a
+            // bit depth would make the tone look much louder and fail this.
+            let quiet = detect_sample_bounds(&path, -40.0).unwrap();
+            assert_eq!(
+                (quiet.start_frame, quiet.end_frame),
+                (0, 20_480),
+                "{bits}-bit"
+            );
+        }
+    }
+
+    #[test]
+    fn unsupported_integer_bit_depth_is_rejected() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("int8.wav");
+        write_int_wav(&path, 8, -6.0, 0, 1024, 0);
+        let err = detect_sample_bounds(&path, -60.0).unwrap_err();
+        assert!(
+            matches!(&err, SilenceDetectError::Other(message) if message.contains("8")),
+            "unexpected error: {err}"
+        );
+    }
+
     #[test]
     fn detect_bounds_with_silence_padding() {
         let dir = tempdir().unwrap();
