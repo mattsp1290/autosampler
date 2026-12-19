@@ -126,11 +126,12 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 
 ### Follow-ups found along the way
 - [ ] plugin-render-bridge: depends on the plugin-hostkit `v0.1.0` tag, so it does not get hostkit's fixes since then until hostkit is re-tagged or published (Matt's release step).
-- [ ] plugin-hostkit: `terminate` still marks the instance terminated before dispatching, so a panic inside the dispatch (a main loop stopping concurrently, or a panicking plugin call) lets drop unload the library under the plugin. Track "released" separately.
+- [x] plugin-hostkit: a panic inside `terminate`'s dispatch no longer lets drop unload the library under the plugin; a separate `released` flag is set only when the dispatch finishes (plugin-hostkit#9).
 - [ ] plugin-hostkit: dispatch waits, rather than failing, while the main run loop is in a non-default mode (modal or tracking loop).
-- [ ] multisample-formats: SFZ writes names and paths unescaped, so a newline in a name or group label injects opcodes; the 8 XML exporters (through `xml_escape`) and Tonverk TOML pass control characters that those formats forbid.
-- [ ] multisample-formats: `LoopMode::PingPong` is written as SFZ `loop_mode=loop_sustain` ("loop while held"), not ping-pong.
-- [ ] multisample-formats: tuning is truncated to whole cents in six exporters: SFZ, Decent Sampler, Ableton, EXS24, MPC keygroup and TX16Wx.
+- [x] multisample-formats: SFZ names can no longer add opcodes, headers or comments, and unsafe sample paths are rejected (multisample-formats#11); the 8 XML exporters and Tonverk TOML now write control characters validly (multisample-formats#12).
+- [ ] multisample-formats: SFZ `group_label` can still hold `/*` or `#include`, which some players read as a block comment or directive; leading and trailing spaces in sample paths are not handled.
+- [x] multisample-formats: SFZ backward and ping-pong loops use `loop_type=backward`/`alternate`; the old `loop_reverse` was not an SFZ value and ping-pong played forward (multisample-formats#11).
+- [x] multisample-formats: tuning is rounded instead of truncated in six exporters, and Decent Sampler's `tuning` is now written in semitones; it was written in cents, so 25 cents played 25 semitones sharp (multisample-formats#10). The golden test now lists deliberate output fixes as replacements that must undo to the source bytes.
 - [ ] multisample-formats: other exporters ignore `round_robin` (all takes layer) or pass a bare position (TX16Wx, EXS24, NKI, WAV bundle).
 - [ ] multisamples: the app's note plan counts round robins from 0, while `Zone::round_robin` uses 0 for "not round robin". Line these up before wiring rendered takes into zones.
 
