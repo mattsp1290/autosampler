@@ -47,7 +47,7 @@ with publication audits, CI on GitHub Actions and Git tags. The app already
 depends on the four tags, so it is the real-world integration test.
 
 What does not exist yet: anything that joins the pieces outside the private app.
-No example goes WAVs → instrument → export, and the crates each carry their own
+No example joins the crates end to end (render → WAV dir → instrument → export), and the crates each carry their own
 copy of some shared ideas (see "Coherence" below).
 
 ## Blockers to publishing 0.1
@@ -141,7 +141,7 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [ ] B6 serde feature: gate the model derives or document the feature.
 - [ ] B3/B4 exporter decisions.
 - [ ] C1/C2 shared types and naming, including whether `_rrN` names should parse.
-- [ ] B1 switch render-bridge to the crates.io hostkit, then B7 README install steps.
+- [ ] B1 switch render-bridge to the crates.io hostkit and add `cargo package --locked` to its CI, then B7 README install steps.
 
 ### Release order (for Matt to run)
 1. plugin-hostkit
