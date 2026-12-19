@@ -63,7 +63,7 @@ These stop `cargo publish` or would make a 0.1 we regret.
 | B5 | all | Public enums (`ExportFormat`, `BitDepth`, error enums, `PluginKind`) are not `#[non_exhaustive]`. | Without it, every new format or error variant after 0.1 is a breaking change. |
 | B6 | multisample-formats | The `serde` feature only gates the derive on `ExportFormat` (`src/format.rs`). The instrument model derives serde unconditionally, and the JSON exporters need serde and serde_json. | Users will expect the feature to make serde optional. Either gate the model derives too (bigger change, since the JSON exporters still need serde), or document the feature as "serde for `ExportFormat`". |
 | B7 | autosampler, multisample-formats | READMEs (and the packaged `docs/publication-audit.md`) say crates.io publication is out of scope and tell users to depend on the Git tag. | Docs need to switch to `cargo add` once published. |
-| B8 | plugin-hostkit, plugin-render-bridge | `BridgeRenderer` and the hostkit scanner look for the `plugin-renderer` and `plugin-scanner` helper binaries beside the running executable. Cargo does not build a library dependency's binary targets. | The READMEs explain the wrapper `main`, but a crates.io user will hit this first. The docs and the end-to-end example (C4) need a clear "ship the helper" recipe. |
+| B8 | plugin-hostkit, plugin-render-bridge | `BridgeRenderer` and the hostkit scanner look for the `plugin-renderer` and `plugin-scanner` helper binaries beside the running executable. Cargo does not build a library dependency's binary targets. | Docs done: hostkit's `scanner` module docs (plugin-hostkit#8) and the bridge's crate docs (plugin-render-bridge#3) give the recipe. The end-to-end example (C4) should show it too. |
 | B9 | plugin-hostkit, plugin-render-bridge | `assets/compatible-logo.png` is packaged in both crates, but hostkit's `THIRD-PARTY-NOTICES.md` says it is not covered by the MIT license. | Exclude `assets/` from the package and link the README image by URL, or confirm the logo terms (open question 4). |
 
 ## Coherence across the crates
@@ -103,7 +103,7 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [x] autosampler: silence detection on 16-, 24- and 32-bit integer WAVs (autosampler#2).
 - [x] autosampler: note-name boundaries (C-1, G9): already covered by `note_names_spot_check`. Preview-filename and velocity boundaries dropped: `sample_filename` is a one-line `format!`.
 - [x] multisample-formats: add a macOS CI job (multisample-formats#2, on the default branch `implement/multisample-formats-plan-72yq`; `main` has diverged).
-- [ ] All: `cargo publish --dry-run` (or `cargo package`) in CI, so packaging problems show up on every PR.
+- [x] `cargo package --locked` in CI for autosampler, multisample-formats and plugin-hostkit (autosampler#7, multisample-formats#8, plugin-hostkit#7). plugin-render-bridge cannot package until B1 is fixed.
 - [x] multisample-formats: round-trip parse tests for SFZ and Decent Sampler output (multisample-formats#3). They exposed two exporter bugs, both fixed:
   - [x] No XML escaping in any of the 8 XML exporters, so a name like "Keys & Pads" wrote malformed files (multisample-formats#4).
   - [x] Round robin never cycled: SFZ lacked `seq_length`, Decent Sampler lacked `seqMode`/`seqLength` (multisample-formats#5). A set is every zone with the same key and velocity ranges across the instrument; this is documented on `Zone::round_robin` and reversible.
@@ -115,12 +115,12 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [x] plugin-render-bridge: crate-level docs (plugin-render-bridge#3), written by hand because the README's relative logo image would break on docs.rs.
 - [x] All: crates.io metadata and `[package.metadata.docs.rs]` (plugin-hostkit#3, plugin-render-bridge#4, autosampler#4, multisample-formats#6). hostkit's `include` is left for the logo decision (B9).
 - [x] All: replace yanked `serde`/`serde_core`/`serde_derive` 1.0.229 and `pin-project-lite` 0.2.17 in `Cargo.lock` (plugin-hostkit#4, plugin-render-bridge#5, multisample-formats#7, autosampler#5).
-- [ ] multisample-formats: `examples/` with build-from-dir → SFZ export.
+- [x] multisample-formats: `examples/dir_to_sfz.rs`, build-from-dir → SFZ and Decent Sampler export, run in CI and shipped in the crate (multisample-formats#9).
 - [x] plugin-hostkit: add a `cargo doc` step with `-D warnings` (plugin-hostkit#1). multisample-formats already had one.
 - [x] plugin-hostkit: document the macOS main-thread rule for `terminate` and drop (plugin-hostkit#5).
 - [x] plugin-hostkit: on macOS, `terminate` from a worker with no running main loop now returns an error instead of panicking after marking the instance terminated, and drop keeps the library and host context alive instead of unloading them under a live plugin (plugin-hostkit#6).
-- [ ] All: move CI to `actions/checkout@v5` (Node 20 deprecation warning).
-- [ ] B8: "ship the helper binary" recipe in hostkit docs (the bridge's crate docs now cover `plugin-renderer` and `find_renderer_bin`).
+- [x] All: move CI to `actions/checkout@v5` (autosampler#7, multisample-formats#8, plugin-hostkit#7, plugin-render-bridge#6).
+- [x] B8: "ship the helper binary" recipe in the hostkit `scanner` docs and README, and the default lookup now finds `plugin-scanner.exe` on Windows (plugin-hostkit#8). The bridge's crate docs cover `plugin-renderer` and `find_renderer_bin` (plugin-render-bridge#3). The end-to-end example (C4) still needs to show both.
 - [ ] All: confirm each published tree matches the intended Git ref; make `main` the default branch on multisample-formats.
 - [ ] End-to-end example (C4), after C1/C2 are decided.
 
