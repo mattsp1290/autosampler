@@ -25,8 +25,9 @@ All four crates are at version 0.2.0 on their default branches and ready to
 publish, with changelogs and `cargo add` install steps. Every blocker below is
 resolved except the last half of B1: the render bridge builds against
 plugin-hostkit 0.2.0 through a Git revision, and switches to the crates.io
-release once hostkit is published. Nothing is on crates.io yet; publishing runs
-through each repo's publish workflow (see "Release steps" below). The open questions were decided on
+release once hostkit is published. Nothing is on crates.io
+yet; publishing runs through each repo's publish workflow (see "Release
+steps" below). The open questions were decided on
 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
@@ -174,14 +175,15 @@ workflow in each repo (`.github/workflows/publish.yml`). It runs only from the
 default branch, always runs `cargo publish --dry-run --locked`, and runs
 `cargo publish --locked` only when started with `dry_run` turned off. It reads
 the crates.io token from a repository secret named `CARGO_REGISTRY_TOKEN`,
-which Matt adds; the token is never stored anywhere else. Each publish is
+which Matt adds; the token is never stored anywhere else. Claude starts
+the workflow runs and tags what was published. Each publish is
 permanent: a version can be yanked but never replaced or deleted.
 
-1. **plugin-hostkit:** dry run, then publish from `main` (0.2.0 merge `dc5018f`).
+1. **plugin-hostkit:** dry run, then publish from `main` (0.2.0 landed in `dc5018f`).
 2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then dry run and publish from `main`.
-3. **autosampler:** dry run, then publish from `main` (0.2.0 merge `19ac76e`).
-4. **multisample-formats:** dry run, then publish from `implement/multisample-formats-plan-72yq` (0.2.0 merge `678a3a4`).
-5. Optional: tag each published commit `v0.2.0`.
+3. **autosampler:** dry run, then publish from `main` (0.2.0 landed in `19ac76e`).
+4. **multisample-formats:** dry run, then publish from `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
+5. Tag the commit each run published (the run's `head_sha`) `v0.2.0`.
 
 Autosampler and multisample-formats don't depend on the others and can go in any order.
 
