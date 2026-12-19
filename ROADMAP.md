@@ -1,6 +1,6 @@
 # Sampling toolkit roadmap to 0.1 on crates.io
 
-Status as of 2026-12-18. Covers five repositories:
+Status as of 2026-12-19 (plan checklist updated as PRs merge). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -57,9 +57,9 @@ These stop `cargo publish` or would make a 0.1 we regret.
 | # | Repo | Blocker | Why it matters |
 | --- | --- | --- | --- |
 | B1 | plugin-render-bridge | Depends on `plugin-hostkit` by Git tag. | crates.io rejects Git dependencies. Needs `plugin-hostkit = "0.1"` once hostkit is published, so hostkit must go first. The bridge also re-exports hostkit (`pub use plugin_hostkit;` in `src/lib.rs`), so every breaking hostkit release forces a breaking bridge release. |
-| B2 | autosampler, plugin-hostkit, multisample-formats | autosampler and hostkit pin all normal dependencies with `=` (for example `cpal = "=0.17.1"`, `libc = "=0.2.183"`). multisample-formats pins `flate2 = "=1.1.9"` on purpose, so Ableton gzip output stays byte-identical to the golden baseline. | Exact pins in a library force every downstream app onto those versions and cause resolver conflicts (hostkit's `libc` pin is the most likely to collide). Keep the lockfile for reproducibility; loosen `Cargo.toml` to caret ranges. For flate2, compare decompressed content in the golden test (it already does) and drop the pin, or keep it with a comment. |
+| B2 | autosampler, plugin-hostkit, multisample-formats | autosampler and hostkit pin all normal dependencies with `=` (for example `cpal = "=0.17.1"`, `libc = "=0.2.183"`). multisample-formats pins `flate2 = "=1.1.9"` to the version in the source lockfile at extraction. | Exact pins in a library force every downstream app onto those versions and cause resolver conflicts (hostkit's `libc` pin is the most likely to collide). Keep the lockfile for reproducibility; loosen `Cargo.toml` to caret ranges. For flate2, the golden test already compares decompressed Ableton content, so the pin can be dropped. |
 | B3 | multisample-formats | `Sf2Exporter` writes a SoundFont with no audio. | A published "SoundFont 2" exporter that produces silent files is a bug report waiting to happen. Either embed samples or mark it experimental/remove it for 0.1. **Needs Matt's call.** |
-| B4 | multisample-formats | Five exporters (EXS24, NN-XT, TAL, TX16Wx, 1010music) are structs with inherent `export_*` methods, no `FormatExporter` impl and no `ExportFormat` variant, so they cannot be registered. Several registered exporters write something other than the target product's native file: NKI, Korg and OP-XY write JSON descriptors; Bitwig writes a loose `multisample.xml`, not a `.multisample` ZIP. `ExportFormat::extension()` also disagrees with the files written: Ableton `adv` vs `.adg`, Tonverk `tonverk` vs `.elmulti`. | The public API promises formats it cannot deliver. Adding variants and trait impls is API-breaking, and cheap now, expensive after 0.1. **Needs Matt's call** on each exporter (fix, label experimental, or drop) and on what `extension()` should mean. |
+| B4 | multisample-formats | Five exporters (EXS24, NN-XT, TAL, TX16Wx, 1010music) are structs with inherent `export_*` methods, no `FormatExporter` impl and no `ExportFormat` variant, so they cannot be registered. Several exporters write something other than the target product's native file: NKI (`.nicnt`), Korg, OP-XY and the unregistered EXS24 write JSON descriptors; Bitwig writes a loose `multisample.xml`, not a `.multisample` ZIP. `ExportFormat::extension()` also disagrees with the files written: Kontakt `nki` vs `.nicnt`, Ableton `adv` vs `.adg`, Tonverk `tonverk` vs `.elmulti`. | The public API promises formats it cannot deliver. Adding variants and trait impls is API-breaking, and cheap now, expensive after 0.1. **Needs Matt's call** on each exporter (fix, label experimental, or drop) and on what `extension()` should mean. |
 | B5 | all | Public enums (`ExportFormat`, `BitDepth`, error enums, `PluginKind`) are not `#[non_exhaustive]`. | Without it, every new format or error variant after 0.1 is a breaking change. |
 | B6 | multisample-formats | The `serde` feature only gates the derive on `ExportFormat` (`src/format.rs`). The instrument model derives serde unconditionally, and the JSON exporters need serde and serde_json. | Users will expect the feature to make serde optional. Either gate the model derives too (bigger change, since the JSON exporters still need serde), or document the feature as "serde for `ExportFormat`". |
 | B7 | autosampler, multisample-formats | READMEs (and the packaged `docs/publication-audit.md`) say crates.io publication is out of scope and tell users to depend on the Git tag. | Docs need to switch to `cargo add` once published. |
@@ -79,18 +79,17 @@ These stop `cargo publish` or would make a 0.1 we regret.
 
 | Repo | Covered well | Gaps |
 | --- | --- | --- |
-| autosampler | MIDI message encoding/validation, MIDI input decoding, config negotiation, capture contention, float WAV silence bounds, WAV round trip. | Silence detection is only tested on 32-bit float WAVs; 16- and 24-bit integer input paths are untested. Note-name boundaries (C-1, G9) only spot-checked. The record path has no fake device, so `HardwareRecorder` is only exercised on real hardware. |
-| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming. | No test that any output loads in its target product (stated in README). No round-trip parse tests for text formats (SFZ, DSPreset XML). No macOS CI job. |
-| plugin-hostkit | Discovery, scanner CLI and blacklist, presets, SDK ABI check, fixture instrument renders audible audio on Linux. | Editor, instance and COM modules have few unit tests (5, 2 and 9; most behaviour needs a live plugin). Fixture integration runs on Linux only, not macOS. CI uses `stable`, so the declared 1.93 MSRV is not checked, and CI has no `cargo doc` step. |
-| plugin-render-bridge | Protocol, deadlines, kill/respawn, buffers, WAV, MIDI, render latency, mock processors. | Fixture integration runs on Linux only, not macOS. |
+| autosampler | MIDI message encoding/validation, MIDI input decoding, config negotiation, capture contention, silence bounds for float and 16/24/32-bit integer WAVs, note-name boundaries, WAV round trip. | The record path has no fake device, so `HardwareRecorder` is only exercised on real hardware. |
+| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming. | No test that any output loads in its target product (stated in README). No round-trip parse tests for text formats (SFZ, DSPreset XML). |
+| plugin-hostkit | Discovery, scanner CLI and blacklist, presets, SDK ABI check, fixture instrument renders audible audio on macOS and Linux, MSRV and docs checked in CI. | Editor, instance and COM modules have few unit tests (5, 2 and 9; most behaviour needs a live plugin). |
+| plugin-render-bridge | Protocol, deadlines, kill/respawn, clean shutdown status, buffers, WAV, MIDI, render latency, mock processors; fixture render, kill, respawn and clean shutdown on macOS and Linux. | Nothing major for 0.1. |
 
 ## macOS (Matt's M4)
 
-autosampler, plugin-hostkit and plugin-render-bridge already run CI on `macos-latest`
-(Apple silicon). Gaps: multisample-formats has no macOS job; neither integration
-workflow (which builds the Steinberg SDK fixture instrument) runs on macOS; and
-docs.rs builds on Linux, so macOS-only items such as the Cocoa editor path will not
-appear in the published docs unless `[package.metadata.docs.rs]` adds a macOS target.
+All four crates run CI on `macos-latest` (Apple silicon), and both integration
+workflows build the Steinberg SDK fixture instrument and run it on macOS. Remaining
+gap: docs.rs builds on Linux, so macOS-only items such as the Cocoa editor path will
+not appear in the published docs unless `[package.metadata.docs.rs]` adds a macOS target.
 
 ## Plan
 
@@ -100,19 +99,22 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 "Matt's call" stay with Matt.
 
 ### Phase 1: tests
-- [ ] autosampler: silence detection on 16-bit and 24-bit integer WAVs.
-- [ ] autosampler: note-name and preview-filename boundaries (C-1, G9, velocity 0/127).
-- [ ] multisample-formats: add a macOS CI job.
+- [x] autosampler: silence detection on 16-, 24- and 32-bit integer WAVs (autosampler#2).
+- [x] autosampler: note-name boundaries (C-1, G9): already covered by `note_names_spot_check`. Preview-filename and velocity boundaries dropped: `sample_filename` is a one-line `format!`.
+- [x] multisample-formats: add a macOS CI job (multisample-formats#2, on the default branch `implement/multisample-formats-plan-72yq`; `main` has diverged).
 - [ ] All: `cargo publish --dry-run` (or `cargo package`) in CI, so packaging problems show up on every PR.
 - [ ] multisample-formats: round-trip parse tests for SFZ and Decent Sampler output.
-- [ ] plugin-hostkit, multisample-formats: pin CI to 1.93 so MSRV is checked.
-- [ ] plugin-hostkit, plugin-render-bridge: run the SDK fixture integration job on macOS.
+- [x] plugin-hostkit, multisample-formats: pin CI to 1.93 so MSRV is checked (multisample-formats#2, plugin-hostkit#1).
+- [x] plugin-hostkit, plugin-render-bridge: run the SDK fixture integration job on macOS (plugin-hostkit#2, plugin-render-bridge#1). This found that hostkit's fixture test could not pass on macOS: `VstInstance::terminate` dispatches to the main thread there, so the test now runs with `harness = false`.
+- [x] plugin-render-bridge: detect a plugin that crashes or hangs during shutdown, with `BridgeRenderer::shutdown` returning the child's exit status (plugin-render-bridge#2).
 
 ### Phase 2: docs and examples
 - [ ] plugin-render-bridge: crate-level docs from README (current top doc says "Audio buffer management, MIDI generation, and WAV writing").
 - [ ] All: crates.io metadata (`keywords`, `categories`, `documentation`, `readme`, `include` for hostkit) and `[package.metadata.docs.rs]`.
 - [ ] multisample-formats: `examples/` with build-from-dir → SFZ export.
-- [ ] multisample-formats: run `cargo doc` with `-D warnings` in CI; plugin-hostkit: add a `cargo doc` step.
+- [x] plugin-hostkit: add a `cargo doc` step with `-D warnings` (plugin-hostkit#1). multisample-formats already had one.
+- [ ] plugin-hostkit: document that on macOS the whole `VstInstance` lifecycle, including `terminate` and drop, must run on the main thread or with a serviced main run loop.
+- [ ] All: move CI to `actions/checkout@v5` (Node 20 deprecation warning).
 - [ ] B8: "ship the helper binary" recipe in hostkit and bridge docs.
 - [ ] All: confirm each published tree matches the intended Git ref; make `main` the default branch on multisample-formats.
 - [ ] End-to-end example (C4), after C1/C2 are decided.
@@ -121,7 +123,7 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [ ] B5 `#[non_exhaustive]` on public enums (cheap; do first).
 - [ ] B2 loosen `=` pins.
 - [ ] B9 logo packaging.
-- [ ] B6 optional serde.
+- [ ] B6 serde feature: gate the model derives or document the feature.
 - [ ] B3/B4 exporter decisions.
 - [ ] C1/C2 shared types and naming, including whether `_rrN` names should parse.
 - [ ] B1 switch render-bridge to the crates.io hostkit, then B7 README install steps.
