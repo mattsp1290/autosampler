@@ -25,8 +25,8 @@ All four crates are at version 0.2.0 on their default branches and ready to
 publish, with changelogs and `cargo add` install steps. Every blocker below is
 resolved except the last half of B1: the render bridge builds against
 plugin-hostkit 0.2.0 through a Git revision, and switches to the crates.io
-release once hostkit is published. Nothing is on crates.io yet; publishing is
-Matt's step (see "Release steps" below). The open questions were decided on
+release once hostkit is published. Nothing is on crates.io yet; publishing runs
+through each repo's publish workflow (see "Release steps" below). The open questions were decided on
 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
@@ -109,8 +109,7 @@ so macOS-only items such as the Cocoa editor path appear in the published docs.
 
 Work goes in this order. Each line is one small PR unless noted. Since 2026-12-19
 each PR is reviewed by a Claude (Fable) reviewer and merged once it approves.
-Publishing to crates.io and tagging releases stay with Matt. Since 2026-12-19
-the Phase 3 decisions are made in this plan (see "Decisions").
+Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 
 ### Phase 1: tests
 - [x] autosampler: silence detection on 16-, 24- and 32-bit integer WAVs (autosampler#2).
@@ -169,15 +168,19 @@ the Phase 3 decisions are made in this plan (see "Decisions").
 - [ ] multisamples: when the app moves to 0.2.0 it sees the new `extension()` values and round-robin builder, and its 0-based round-robin count needs lining up with `Zone::round_robin`.
 - [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
-### Release steps (Matt runs these)
-Each `cargo publish` is permanent: a version can be yanked but never replaced
-or deleted. Run `cargo publish --dry-run` first each time, from a clean
-checkout of the default branch.
+### Release steps
+Since 2026-12-19 publishing is done through a manual "Publish to crates.io"
+workflow in each repo (`.github/workflows/publish.yml`). It runs only from the
+default branch, always runs `cargo publish --dry-run --locked`, and runs
+`cargo publish --locked` only when started with `dry_run` turned off. It reads
+the crates.io token from a repository secret named `CARGO_REGISTRY_TOKEN`,
+which Matt adds; the token is never stored anywhere else. Each publish is
+permanent: a version can be yanked but never replaced or deleted.
 
-1. **plugin-hostkit:** `cargo publish --locked` from `main` (0.2.0 merge `dc5018f`).
-2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then `cargo publish --locked` from `main`.
-3. **autosampler:** `cargo publish --locked` from `main` (0.2.0 merge `19ac76e`).
-4. **multisample-formats:** `cargo publish --locked` from `implement/multisample-formats-plan-72yq` (0.2.0 merge `678a3a4`).
+1. **plugin-hostkit:** dry run, then publish from `main` (0.2.0 merge `dc5018f`).
+2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then dry run and publish from `main`.
+3. **autosampler:** dry run, then publish from `main` (0.2.0 merge `19ac76e`).
+4. **multisample-formats:** dry run, then publish from `implement/multisample-formats-plan-72yq` (0.2.0 merge `678a3a4`).
 5. Optional: tag each published commit `v0.2.0`.
 
 Autosampler and multisample-formats don't depend on the others and can go in any order.
