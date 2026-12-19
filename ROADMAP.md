@@ -181,10 +181,10 @@ dry run. It reads the crates.io token from a repository secret named
 else. Claude pushes the tags. Each publish is permanent: a version can be
 yanked but never replaced or deleted.
 
-1. **plugin-hostkit:** tag `v0.2.0` on `main` (0.2.0 landed in `dc5018f`).
-2. **autosampler:** tag `v0.2.0` on `main` (0.2.0 landed in `19ac76e`).
-3. **multisample-formats:** tag `v0.2.0` on `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
-4. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then tag `v0.2.0` on `main`.
+1. **plugin-hostkit:** tag `v0.2.0` at the tip of `main` (0.2.0 landed in `dc5018f`; tags need a commit that has the tag-triggered workflow).
+2. **autosampler:** tag `v0.2.0` at the tip of `main` (0.2.0 landed in `19ac76e`).
+3. **multisample-formats:** tag `v0.2.0` at the tip of `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
+4. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then tag `v0.2.0` at the tip of `main`.
 
 Autosampler and multisample-formats don't depend on the others and can go in any order.
 
