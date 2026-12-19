@@ -44,8 +44,8 @@ Enable the optional `serde` feature for serializable device, MIDI event, and
 bit-depth types. There are no default features or dependencies on the original
 application.
 
-Rust 1.93 or newer is required. macOS is used by the author; Linux builds are
-configured in CI with `libasound2-dev`. Windows is not tested. CI runs build,
+Rust 1.93 or newer is required. The 0.x releases support macOS and Linux;
+Linux builds need `libasound2-dev`. Windows is not supported. CI runs build,
 tests, clippy, formatting, and documentation on macOS and Linux, with and without
 serde. Hardware tests are ignored because CI has no audio/MIDI devices.
 
