@@ -9,7 +9,7 @@ jobs:
         features: ["", "serde"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install ALSA headers
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev
@@ -27,3 +27,7 @@ jobs:
       - run: cargo run --locked --example list_devices
         timeout-minutes: 1
         if: hashFiles('examples/list_devices.rs') != ''
+      # Build the .crate that `cargo publish` would upload and compile it from
+      # the unpacked tarball, so missing files or metadata show up on every PR.
+      - run: cargo package --locked
+        if: matrix.features == ''
