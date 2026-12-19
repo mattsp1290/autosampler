@@ -1,4 +1,4 @@
-# Sampling toolkit roadmap to 0.1 on crates.io
+# Sampling toolkit roadmap to the first crates.io release (0.2.0)
 
 Status as of 2026-12-19 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
 
@@ -60,7 +60,10 @@ What does not exist yet: anything that joins the pieces outside the private app.
 No example joins the crates end to end (render → WAV dir → instrument → export), and the crates each carry their own
 copy of some shared ideas (see "Coherence" below).
 
-## Blockers to publishing 0.1
+## Blockers to publishing
+
+This table is the 2026-12-18 snapshot, when the first release was planned as
+0.1; see "Phase 3" and "Decisions" for how each was resolved.
 
 These stop `cargo publish` or would make a 0.1 we regret.
 
@@ -131,7 +134,7 @@ the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] plugin-hostkit: on macOS, `terminate` from a worker with no running main loop now returns an error instead of panicking after marking the instance terminated, and drop keeps the library and host context alive instead of unloading them under a live plugin (plugin-hostkit#6).
 - [x] All: move CI to `actions/checkout@v5` (autosampler#7, multisample-formats#8, plugin-hostkit#7, plugin-render-bridge#6).
 - [x] B8: "ship the helper binary" recipe in the hostkit `scanner` docs and README, and the default lookup now finds `plugin-scanner.exe` on Windows (plugin-hostkit#8). The bridge's crate docs cover `plugin-renderer` and `find_renderer_bin` (plugin-render-bridge#3). The end-to-end example (C4) still needs to show both.
-- [x] All: confirm each package's contents with `cargo package --list` in CI review (each 0.2.0 PR). Making `main` the default branch on multisample-formats moved to "Left for after 0.2.0".
+- [x] All: confirm each package's contents during review of each 0.2.0 PR (`cargo package --locked` for three crates; `cargo package --list` for the bridge, which can't package until hostkit is published). Making `main` the default branch on multisample-formats moved to "Left for after 0.2.0".
 - [ ] End-to-end example (C4); moved to "Left for after 0.2.0".
 
 ### Follow-ups found along the way
@@ -147,12 +150,12 @@ the Phase 3 decisions are made in this plan (see "Decisions").
 
 ### Phase 3: API cleanup
 - [x] B5 `#[non_exhaustive]` on every public enum (autosampler#10, multisample-formats#13, plugin-hostkit#10, plugin-render-bridge#7). Structs with all-public fields are left as they are; adding a field to one is still breaking.
-- [x] B2 caret ranges instead of `=` pins for normal dependencies; lockfiles unchanged (autosampler#12, plugin-hostkit#12, multisample-formats#16). Dev-dependencies still use `=` pins, which don't affect users.
+- [x] B2 caret ranges instead of `=` pins for normal dependencies; lockfiles unchanged (autosampler#12, plugin-hostkit#12, multisample-formats#16). Dev-dependencies in autosampler and plugin-hostkit still use `=` pins, which don't affect users.
 - [x] B9 VST Compatible logo removed from both repos and packages; hostkit's package is limited by an `include` list (plugin-hostkit#11, plugin-render-bridge#8).
 - [x] B6 serde feature documented as "serde derives on `ExportFormat`"; the model always uses serde (multisample-formats#17).
 - [x] B3/B4 SoundFont 2, Ableton, MPC, Bitwig, Kontakt, Korg and OP-XY marked experimental with `ExportFormat::is_experimental()`, and the five unregistered exporters documented as experimental; `extension()` now names the file actually written (multisample-formats#14).
 - [x] C2 `_rrN` names parse (`naming::parse_rendered_filename`), `build_instrument_from_dir` reads round-robin takes, and exporters without round robin keep one take per set (multisample-formats#15). C1: `BitDepth` stays separate in each crate for 0.x.
-- [x] Platforms: macOS and Linux supported, Windows not, stated in each README and crate docs (autosampler#11, plugin-hostkit#11, plugin-render-bridge#8).
+- [x] Platforms: macOS and Linux supported, Windows not, stated in the README for autosampler#11 (its crate docs are the README) and in the README and crate docs for plugin-hostkit#11 and plugin-render-bridge#8.
 - [x] B7 version 0.2.0, changelogs and `cargo add` install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9).
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
 - [ ] B1, second half (after hostkit is on crates.io): drop the Git source so the bridge uses `plugin-hostkit = "0.2"` from crates.io, refresh that lockfile entry, and add `cargo package --locked` to the bridge's CI.
@@ -172,7 +175,7 @@ or deleted. Run `cargo publish --dry-run` first each time, from a clean
 checkout of the default branch.
 
 1. **plugin-hostkit:** `cargo publish --locked` from `main` (0.2.0 merge `dc5018f`).
-2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, merge the B1 second-half PR above, then `cargo publish --locked` from `main`.
+2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then `cargo publish --locked` from `main`.
 3. **autosampler:** `cargo publish --locked` from `main` (0.2.0 merge `19ac76e`).
 4. **multisample-formats:** `cargo publish --locked` from `implement/multisample-formats-plan-72yq` (0.2.0 merge `678a3a4`).
 5. Optional: tag each published commit `v0.2.0`.
