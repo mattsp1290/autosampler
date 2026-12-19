@@ -1,6 +1,6 @@
 [package]
 name = "autosampler"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.93"
 license = "MIT"
@@ -10,7 +10,7 @@ documentation = "https://docs.rs/autosampler"
 readme = "README.md"
 keywords = ["sampling", "midi", "audio", "recording", "synthesizer"]
 categories = ["multimedia::audio", "hardware-support"]
-include = ["src/**", "examples/**", "Cargo.toml", "Cargo.lock", "LICENSE", "README.md", "docs/publication-audit.md"]
+include = ["src/**", "examples/**", "Cargo.toml", "Cargo.lock", "LICENSE", "README.md", "CHANGELOG.md", "docs/publication-audit.md"]
 
 [package.metadata.docs.rs]
 # The tested platforms; the first is the default docs.rs landing target.
