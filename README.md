@@ -65,5 +65,5 @@ cargo clippy --all-targets --all-features -- -D warnings
 cargo doc --no-deps
 ```
 
-See [the publication audit](docs/publication-audit.md) for import and dependency
+See [the publication audit](https://github.com/mattsp1290/autosampler/blob/main/docs/publication-audit.md) for import and dependency
 license evidence.
