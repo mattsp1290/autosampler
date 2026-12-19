@@ -15,6 +15,7 @@ pub struct AudioInputDevice {
 
 /// Errors that can occur during hardware audio enumeration.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum HardwareAudioError {
     #[error("failed to enumerate input devices: {0}")]
     DeviceEnumeration(String),

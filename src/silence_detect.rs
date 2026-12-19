@@ -16,6 +16,7 @@ pub struct SampleBounds {
 }
 
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum SilenceDetectError {
     #[error("IO error: {0}")]
     Io(#[from] std::io::Error),

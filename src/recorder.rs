@@ -21,6 +21,7 @@ use crate::{
 
 /// Errors from hardware recording operations.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum HardwareRecorderError {
     #[error("MIDI error: {0}")]
     Midi(#[from] MidiError),

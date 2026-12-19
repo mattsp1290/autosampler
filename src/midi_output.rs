@@ -16,6 +16,7 @@ pub struct MidiOutputPort {
 
 /// Errors from MIDI output operations.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum MidiError {
     #[error("invalid MIDI {field}: {value}")]
     InvalidValue { field: &'static str, value: u8 },
