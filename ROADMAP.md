@@ -1,6 +1,6 @@
-# Sampling toolkit roadmap to 0.1 on crates.io
+# Sampling toolkit roadmap to the first crates.io release (0.2.0)
 
-Status as of 2026-12-19 (plan checklist updated as PRs merge; survey tables and audited refs are the 2026-12-18 snapshot). Covers five repositories:
+Status as of 2026-12-19 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -18,6 +18,16 @@ plugin-hostkit, `main` is the `v0.1.0` tag. For multisample-formats, the tag
 `main` (`ab22942`) are different commits with identical trees. For
 plugin-render-bridge, `main` (`8c08cf6`) is two commits and one file ahead of
 the tag (`5e853c8`).
+
+## Where things stand
+
+All four crates are at version 0.2.0 on their default branches and ready to
+publish, with changelogs and `cargo add` install steps. Every blocker below is
+resolved except the last half of B1: the render bridge builds against
+plugin-hostkit 0.2.0 through a Git revision, and switches to the crates.io
+release once hostkit is published. Nothing is on crates.io yet; publishing is
+Matt's step (see "Release steps" below). The open questions were decided on
+2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
 
@@ -50,7 +60,10 @@ What does not exist yet: anything that joins the pieces outside the private app.
 No example joins the crates end to end (render → WAV dir → instrument → export), and the crates each carry their own
 copy of some shared ideas (see "Coherence" below).
 
-## Blockers to publishing 0.1
+## Blockers to publishing
+
+This table is the 2026-12-18 snapshot, when the first release was planned as
+0.1; see "Phase 3" and "Decisions" for how each was resolved.
 
 These stop `cargo publish` or would make a 0.1 we regret.
 
@@ -96,8 +109,8 @@ so macOS-only items such as the Cocoa editor path appear in the published docs.
 
 Work goes in this order. Each line is one small PR unless noted. Since 2026-12-19
 each PR is reviewed by a Claude (Fable) reviewer and merged once it approves.
-Publishing to crates.io, tagging releases, and the product decisions marked
-"Matt's call" stay with Matt.
+Publishing to crates.io and tagging releases stay with Matt. Since 2026-12-19
+the Phase 3 decisions are made in this plan (see "Decisions").
 
 ### Phase 1: tests
 - [x] autosampler: silence detection on 16-, 24- and 32-bit integer WAVs (autosampler#2).
@@ -121,41 +134,61 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [x] plugin-hostkit: on macOS, `terminate` from a worker with no running main loop now returns an error instead of panicking after marking the instance terminated, and drop keeps the library and host context alive instead of unloading them under a live plugin (plugin-hostkit#6).
 - [x] All: move CI to `actions/checkout@v5` (autosampler#7, multisample-formats#8, plugin-hostkit#7, plugin-render-bridge#6).
 - [x] B8: "ship the helper binary" recipe in the hostkit `scanner` docs and README, and the default lookup now finds `plugin-scanner.exe` on Windows (plugin-hostkit#8). The bridge's crate docs cover `plugin-renderer` and `find_renderer_bin` (plugin-render-bridge#3). The end-to-end example (C4) still needs to show both.
-- [ ] All: confirm each published tree matches the intended Git ref; make `main` the default branch on multisample-formats.
-- [ ] End-to-end example (C4), after C1/C2 are decided.
+- [x] All: confirm each package's contents during review of each 0.2.0 PR (`cargo package --locked` for three crates; `cargo package --list` for the bridge, which can't package until hostkit is published). Making `main` the default branch on multisample-formats moved to "Left for after 0.2.0".
+- [ ] End-to-end example (C4); moved to "Left for after 0.2.0".
 
 ### Follow-ups found along the way
-- [ ] plugin-render-bridge: depends on the plugin-hostkit `v0.1.0` tag, so it does not get hostkit's fixes since then until hostkit is re-tagged or published (Matt's release step).
+- [x] plugin-render-bridge: depended on the plugin-hostkit `v0.1.0` tag; it now builds against hostkit 0.2.0 (plugin-render-bridge#9).
 - [x] plugin-hostkit: a panic inside `terminate`'s dispatch no longer lets drop unload the library under the plugin; a separate `released` flag is set only when the dispatch finishes (plugin-hostkit#9).
 - [ ] plugin-hostkit: dispatch waits, rather than failing, while the main run loop is in a non-default mode (modal or tracking loop).
 - [x] multisample-formats: SFZ names can no longer add opcodes, headers or comments, and unsafe sample paths are rejected (multisample-formats#11); the 8 XML exporters and Tonverk TOML now write control characters validly (multisample-formats#12).
 - [ ] multisample-formats: SFZ `group_label` can still hold `/*` or `#include`, which some players read as a block comment or directive; leading and trailing spaces in sample paths are not handled.
 - [x] multisample-formats: SFZ backward and ping-pong loops use `loop_type=backward`/`alternate`; the old `loop_reverse` was not an SFZ value and ping-pong played forward (multisample-formats#11).
 - [x] multisample-formats: tuning is rounded instead of truncated in six exporters, and Decent Sampler's `tuning` is now written in semitones; it was written in cents, so 25 cents played 25 semitones sharp (multisample-formats#10). The golden test now lists deliberate output fixes as replacements that must undo to the source bytes.
-- [ ] multisample-formats: other exporters ignore `round_robin` (all takes layer) or pass a bare position (TX16Wx, EXS24, NKI, WAV bundle).
+- [x] multisample-formats: ten exporters without round robin layered all takes; they now keep the first take per set (multisample-formats#15). TX16Wx, EXS24, NKI and the WAV bundle still pass a bare position (see "Left for after 0.2.0").
 - [ ] multisamples: the app's note plan counts round robins from 0, while `Zone::round_robin` uses 0 for "not round robin". Line these up before wiring rendered takes into zones.
 
-### Phase 3: API cleanup (Matt decides the open questions first)
-- [ ] B5 `#[non_exhaustive]` on public enums (cheap; do first).
-- [ ] B2 loosen `=` pins.
-- [ ] B9 logo packaging.
-- [ ] B6 serde feature: gate the model derives or document the feature.
-- [ ] B3/B4 exporter decisions.
-- [ ] C1/C2 shared types and naming, including whether `_rrN` names should parse.
-- [ ] B1 switch render-bridge to the crates.io hostkit and add `cargo package --locked` to its CI, then B7 README install steps.
+### Phase 3: API cleanup
+- [x] B5 `#[non_exhaustive]` on every public enum (autosampler#10, multisample-formats#13, plugin-hostkit#10, plugin-render-bridge#7). Structs with all-public fields are left as they are; adding a field to one is still breaking.
+- [x] B2 caret ranges instead of `=` pins for normal dependencies; lockfiles unchanged (autosampler#12, plugin-hostkit#12, multisample-formats#16). Dev-dependencies in autosampler and plugin-hostkit still use `=` pins, which don't affect users.
+- [x] B9 VST Compatible logo removed from both repos and packages; hostkit's package is limited by an `include` list (plugin-hostkit#11, plugin-render-bridge#8).
+- [x] B6 serde feature documented as "serde derives on `ExportFormat`"; the model always uses serde (multisample-formats#17).
+- [x] B3/B4 SoundFont 2, Ableton, MPC, Bitwig, Kontakt, Korg and OP-XY marked experimental with `ExportFormat::is_experimental()`, and the five unregistered exporters documented as experimental; `extension()` now names the file actually written (multisample-formats#14).
+- [x] C2 `_rrN` names parse (`naming::parse_rendered_filename`), `build_instrument_from_dir` reads round-robin takes, and exporters without round robin keep one take per set (multisample-formats#15). C1: `BitDepth` stays separate in each crate for 0.x.
+- [x] Platforms: macOS and Linux supported, Windows not, stated in the README for autosampler#11 (its crate docs are the README) and in the README and crate docs for plugin-hostkit#11 and plugin-render-bridge#8.
+- [x] B7 version 0.2.0, changelogs and `cargo add` install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9).
+- [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
+- [ ] B1, second half (after hostkit is on crates.io): drop the Git source so the bridge uses `plugin-hostkit = "0.2"` from crates.io, refresh that lockfile entry, and add `cargo package --locked` to the bridge's CI.
 
-### Release order (for Matt to run)
-1. plugin-hostkit
-2. plugin-render-bridge (after B1)
-3. autosampler and multisample-formats (independent)
+### Left for after 0.2.0
+- [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
+- [ ] multisample-formats: SFZ `group_label` can still hold `/*` or `#include`; leading and trailing spaces in sample paths are not handled.
+- [ ] multisample-formats: make `main` the default branch again (it has diverged from `implement/multisample-formats-plan-72yq`).
+- [ ] plugin-hostkit: dispatch waits while the main run loop is in a non-default mode.
+- [ ] C3 document which silence trimming to use for rendered plugin audio; C4 end-to-end example (bridge → WAV dir → instrument → SFZ).
+- [ ] multisamples: when the app moves to 0.2.0 it sees the new `extension()` values and round-robin builder, and its 0-based round-robin count needs lining up with `Zone::round_robin`.
+- [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
-## Open questions for Matt
+### Release steps (Matt runs these)
+Each `cargo publish` is permanent: a version can be yanked but never replaced
+or deleted. Run `cargo publish --dry-run` first each time, from a clean
+checkout of the default branch.
 
-1. **SF2 and descriptor-only exporters (B3, B4):** fix, label experimental, or drop from 0.1? And should `ExportFormat::extension()` describe the target product's file or the file actually written?
-2. **Shared types (C1, C2):** new tiny crate, or one of the four owns `BitDepth` and sample naming? Should `_rrN` names start parsing, reversing the extraction-time decision?
-3. **Version number:** the Git tags are already `v0.1.0`. Publish these as 0.1.0 after the API changes, or tag 0.2.0 so the Git tag and crates.io version stay distinct?
-4. **VST Compatible logo:** hostkit and render-bridge show Steinberg's logo in their READMEs, which crates.io will display, and package the image file although it is not MIT-licensed (B9). Worth confirming that use fits Steinberg's logo terms before publishing.
-5. **Windows:** hostkit says Windows is "not validated" and no CI covers it. Declare 0.1 as macOS and Linux only, or add a Windows check?
+1. **plugin-hostkit:** `cargo publish --locked` from `main` (0.2.0 merge `dc5018f`).
+2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then `cargo publish --locked` from `main`.
+3. **autosampler:** `cargo publish --locked` from `main` (0.2.0 merge `19ac76e`).
+4. **multisample-formats:** `cargo publish --locked` from `implement/multisample-formats-plan-72yq` (0.2.0 merge `678a3a4`).
+5. Optional: tag each published commit `v0.2.0`.
+
+Autosampler and multisample-formats don't depend on the others and can go in any order.
+
+## Decisions (2026-12-19)
+
+1. **SF2 and descriptor-only exporters (B3, B4):** kept in 0.2.0, marked experimental; `extension()` describes the file actually written.
+2. **Shared types (C1, C2):** no new crate. `_rrN` names parse beside the existing names; `BitDepth` stays per crate for 0.x.
+3. **Version number:** first crates.io release is 0.2.0, so the `v0.1.0` Git tags keep their meaning.
+4. **VST Compatible logo:** removed until Steinberg's logo terms are checked.
+5. **Windows:** 0.x supports macOS and Linux only.
 
 ## Issue tracking
 
