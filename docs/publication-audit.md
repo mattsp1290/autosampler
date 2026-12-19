@@ -1,5 +1,7 @@
 # Publication audit — autosampler
 
+> 2026-12-19: version 0.2.0 is being prepared for crates.io; the Git-only release scope below is historical. See CHANGELOG.md for changes since this audit.
+
 Plan: autosampler-plan-ham7, gates L3 and L5. Prepared 2026-10-04.
 
 Publication approval: **APPROVED** by the user on 2026-10-04 ("I approve").
