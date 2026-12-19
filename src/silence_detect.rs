@@ -156,6 +156,7 @@ mod tests {
             bits_per_sample: bits,
             sample_format: SampleFormat::Int,
         };
+        // Signed integer full scale is 2^(bits - 1).
         let full_scale = (1i64 << (bits - 1)) as f64;
         let amplitude = (10f64.powf(level_dbfs / 20.0) * full_scale).round() as i32;
         let mut writer = WavWriter::create(path, spec).unwrap();
@@ -180,19 +181,19 @@ mod tests {
             // Tone spans frames 8192..12288 (blocks 16..24) at -50 dBFS.
             write_int_wav(&path, bits, -50.0, 8192, 4096, 8192);
 
-            let bounds = detect_sample_bounds(&path, -60.0).unwrap();
+            // Thresholds sit 3 dB either side of the tone, so even a
+            // factor-of-two (6 dB) scaling error for a bit depth fails.
+            let bounds = detect_sample_bounds(&path, -53.0).unwrap();
             assert_eq!(bounds.total_frames, 20_480, "{bits}-bit");
             assert_eq!(bounds.start_frame, 8192 - 1024, "{bits}-bit start");
             assert_eq!(bounds.end_frame, 12_288 + 1024, "{bits}-bit end");
 
-            // A -40 dB threshold sits above the -50 dBFS tone, so the file
-            // counts as silent and the full range is kept. Wrong scaling for a
-            // bit depth would make the tone look much louder and fail this.
-            let quiet = detect_sample_bounds(&path, -40.0).unwrap();
+            // Above the tone, the file counts as silent and the full range is kept.
+            let quiet = detect_sample_bounds(&path, -47.0).unwrap();
             assert_eq!(
                 (quiet.start_frame, quiet.end_frame),
                 (0, 20_480),
-                "{bits}-bit"
+                "{bits}-bit file should read as silent at -47 dB"
             );
         }
     }
@@ -204,7 +205,7 @@ mod tests {
         write_int_wav(&path, 8, -6.0, 0, 1024, 0);
         let err = detect_sample_bounds(&path, -60.0).unwrap_err();
         assert!(
-            matches!(&err, SilenceDetectError::Other(message) if message.contains("8")),
+            matches!(&err, SilenceDetectError::Other(message) if message == "Unsupported bit depth: 8"),
             "unexpected error: {err}"
         );
     }
