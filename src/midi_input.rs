@@ -20,6 +20,7 @@ pub struct MidiInputPort {
 #[derive(Debug, Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(tag = "kind"))]
+#[non_exhaustive]
 pub enum MidiInputEvent {
     #[cfg_attr(feature = "serde", serde(rename = "note_on"))]
     NoteOn { note: u8, velocity: u8, channel: u8 },
@@ -29,6 +30,7 @@ pub enum MidiInputEvent {
 
 /// Errors from MIDI input operations.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum MidiInputError {
     #[error("invalid MIDI input channel: {0}; expected 0–15")]
     InvalidChannel(u8),

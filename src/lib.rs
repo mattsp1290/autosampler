@@ -18,6 +18,7 @@ pub use wav::WavError;
 /// Encoding for recorded WAV samples.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[non_exhaustive]
 pub enum BitDepth {
     /// Signed 16-bit PCM.
     Int16,
