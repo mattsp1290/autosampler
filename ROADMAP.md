@@ -170,21 +170,21 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
 ### Release steps
-Since 2026-12-19 publishing is done through a manual "Publish to crates.io"
-workflow in each repo (`.github/workflows/publish.yml`). It runs only from the
-default branch, always runs `cargo publish --dry-run --locked`, and runs
-`cargo publish --locked --no-verify` only when started with `dry_run` turned
-off (the dry run already built the packaged crate). It reads
-the crates.io token from a repository secret named `CARGO_REGISTRY_TOKEN`,
-which Matt adds; the token is never stored anywhere else. Claude starts
-the workflow runs. Each publish is
-permanent: a version can be yanked but never replaced or deleted.
+Publishing runs through the "Publish to crates.io" workflow in each repo
+(`.github/workflows/publish.yml`). Pushing a version tag such as `v0.2.0`
+publishes: the workflow checks that the tag is on the default branch and
+matches the version in `Cargo.toml`, runs `cargo publish --dry-run --locked`,
+then `cargo publish --locked --no-verify` (the dry run already built the
+packaged crate). It can also be started by hand from the default branch as a
+dry run. It reads the crates.io token from a repository secret named
+`CARGO_REGISTRY_TOKEN`, which Matt adds; the token is never stored anywhere
+else. Claude pushes the tags. Each publish is permanent: a version can be
+yanked but never replaced or deleted.
 
-1. **plugin-hostkit:** dry run, then publish from `main` (0.2.0 landed in `dc5018f`).
-2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then dry run and publish from `main`.
-3. **autosampler:** dry run, then publish from `main` (0.2.0 landed in `19ac76e`).
-4. **multisample-formats:** dry run, then publish from `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
-5. Optional: tag the commit each run published (the run's `head_sha`) `v0.2.0`.
+1. **plugin-hostkit:** tag `v0.2.0` at the tip of `main` (0.2.0 landed in `dc5018f`; tags need a commit that has the tag-triggered workflow).
+2. **autosampler:** tag `v0.2.0` at the tip of `main` (0.2.0 landed in `19ac76e`).
+3. **multisample-formats:** tag `v0.2.0` at the tip of `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
+4. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then tag `v0.2.0` at the tip of `main`.
 
 Autosampler and multisample-formats don't depend on the others and can go in any order.
 
