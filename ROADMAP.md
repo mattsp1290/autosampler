@@ -79,18 +79,17 @@ These stop `cargo publish` or would make a 0.1 we regret.
 
 | Repo | Covered well | Gaps |
 | --- | --- | --- |
-| autosampler | MIDI message encoding/validation, MIDI input decoding, config negotiation, capture contention, float WAV silence bounds, WAV round trip. | Silence detection is only tested on 32-bit float WAVs; 16- and 24-bit integer input paths are untested. Note-name boundaries (C-1, G9) only spot-checked. The record path has no fake device, so `HardwareRecorder` is only exercised on real hardware. |
-| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming. | No test that any output loads in its target product (stated in README). No round-trip parse tests for text formats (SFZ, DSPreset XML). No macOS CI job. |
-| plugin-hostkit | Discovery, scanner CLI and blacklist, presets, SDK ABI check, fixture instrument renders audible audio on Linux. | Editor, instance and COM modules have few unit tests (5, 2 and 9; most behaviour needs a live plugin). Fixture integration runs on Linux only, not macOS. CI uses `stable`, so the declared 1.93 MSRV is not checked, and CI has no `cargo doc` step. |
-| plugin-render-bridge | Protocol, deadlines, kill/respawn, buffers, WAV, MIDI, render latency, mock processors. | Fixture integration runs on Linux only, not macOS. |
+| autosampler | MIDI message encoding/validation, MIDI input decoding, config negotiation, capture contention, silence bounds for float and 16/24/32-bit integer WAVs, note-name boundaries, WAV round trip. | The record path has no fake device, so `HardwareRecorder` is only exercised on real hardware. |
+| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming. | No test that any output loads in its target product (stated in README). No round-trip parse tests for text formats (SFZ, DSPreset XML). |
+| plugin-hostkit | Discovery, scanner CLI and blacklist, presets, SDK ABI check, fixture instrument renders audible audio on macOS and Linux, MSRV and docs checked in CI. | Editor, instance and COM modules have few unit tests (5, 2 and 9; most behaviour needs a live plugin). |
+| plugin-render-bridge | Protocol, deadlines, kill/respawn, clean shutdown status, buffers, WAV, MIDI, render latency, mock processors; fixture render, kill, respawn and clean shutdown on macOS and Linux. | Nothing major for 0.1. |
 
 ## macOS (Matt's M4)
 
-autosampler, plugin-hostkit and plugin-render-bridge already run CI on `macos-latest`
-(Apple silicon). Gaps: multisample-formats has no macOS job; neither integration
-workflow (which builds the Steinberg SDK fixture instrument) runs on macOS; and
-docs.rs builds on Linux, so macOS-only items such as the Cocoa editor path will not
-appear in the published docs unless `[package.metadata.docs.rs]` adds a macOS target.
+All four crates run CI on `macos-latest` (Apple silicon), and both integration
+workflows build the Steinberg SDK fixture instrument and run it on macOS. Remaining
+gap: docs.rs builds on Linux, so macOS-only items such as the Cocoa editor path will
+not appear in the published docs unless `[package.metadata.docs.rs]` adds a macOS target.
 
 ## Plan
 
@@ -101,8 +100,8 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 
 ### Phase 1: tests
 - [x] autosampler: silence detection on 16-, 24- and 32-bit integer WAVs (autosampler#2).
-- [x] autosampler: note-name boundaries (C-1, G9): already covered by `note_names_spot_check`.
-- [x] multisample-formats: add a macOS CI job (multisample-formats#2).
+- [x] autosampler: note-name boundaries (C-1, G9): already covered by `note_names_spot_check`. Preview-filename and velocity boundaries dropped: `sample_filename` is a one-line `format!`.
+- [x] multisample-formats: add a macOS CI job (multisample-formats#2, on the default branch `implement/multisample-formats-plan-72yq`; `main` has diverged).
 - [ ] All: `cargo publish --dry-run` (or `cargo package`) in CI, so packaging problems show up on every PR.
 - [ ] multisample-formats: round-trip parse tests for SFZ and Decent Sampler output.
 - [x] plugin-hostkit, multisample-formats: pin CI to 1.93 so MSRV is checked (multisample-formats#2, plugin-hostkit#1).
