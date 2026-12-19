@@ -1,6 +1,6 @@
 # Sampling toolkit roadmap to 0.1 on crates.io
 
-Status as of 2026-12-19 (plan checklist updated as PRs merge). Covers five repositories:
+Status as of 2026-12-19 (plan checklist updated as PRs merge; survey tables and audited refs are the 2026-12-18 snapshot). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -80,16 +80,17 @@ These stop `cargo publish` or would make a 0.1 we regret.
 | Repo | Covered well | Gaps |
 | --- | --- | --- |
 | autosampler | MIDI message encoding/validation, MIDI input decoding, config negotiation, capture contention, silence bounds for float and 16/24/32-bit integer WAVs, note-name boundaries, WAV round trip. | The record path has no fake device, so `HardwareRecorder` is only exercised on real hardware. |
-| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming. | No test that any output loads in its target product (stated in README). No round-trip parse tests for text formats (SFZ, DSPreset XML). |
+| multisample-formats | Golden SHA-256 output for all 16 exporters, 20 validation tests, naming, round-trip parse tests for SFZ and Decent Sampler output, XML well-formedness for the 8 XML exporters. | No test that any output loads in its target product (stated in README). |
 | plugin-hostkit | Discovery, scanner CLI and blacklist, presets, SDK ABI check, fixture instrument renders audible audio on macOS and Linux, MSRV and docs checked in CI. | Editor, instance and COM modules have few unit tests (5, 2 and 9; most behaviour needs a live plugin). |
 | plugin-render-bridge | Protocol, deadlines, kill/respawn, clean shutdown status, buffers, WAV, MIDI, render latency, mock processors; fixture render, kill, respawn and clean shutdown on macOS and Linux. | Nothing major for 0.1. |
 
 ## macOS (Matt's M4)
 
 All four crates run CI on `macos-latest` (Apple silicon), and both integration
-workflows build the Steinberg SDK fixture instrument and run it on macOS. Remaining
-gap: docs.rs builds on Linux, so macOS-only items such as the Cocoa editor path will
-not appear in the published docs unless `[package.metadata.docs.rs]` adds a macOS target.
+workflows build the Steinberg SDK fixture instrument and run it on macOS. docs.rs
+builds `aarch64-apple-darwin` first for autosampler, hostkit and the bridge (set in `[package.metadata.docs.rs]`;
+multisample-formats has no platform code),
+so macOS-only items such as the Cocoa editor path appear in the published docs.
 
 ## Plan
 
@@ -103,21 +104,35 @@ Publishing to crates.io, tagging releases, and the product decisions marked
 - [x] autosampler: note-name boundaries (C-1, G9): already covered by `note_names_spot_check`. Preview-filename and velocity boundaries dropped: `sample_filename` is a one-line `format!`.
 - [x] multisample-formats: add a macOS CI job (multisample-formats#2, on the default branch `implement/multisample-formats-plan-72yq`; `main` has diverged).
 - [ ] All: `cargo publish --dry-run` (or `cargo package`) in CI, so packaging problems show up on every PR.
-- [ ] multisample-formats: round-trip parse tests for SFZ and Decent Sampler output.
+- [x] multisample-formats: round-trip parse tests for SFZ and Decent Sampler output (multisample-formats#3). They exposed two exporter bugs, both fixed:
+  - [x] No XML escaping in any of the 8 XML exporters, so a name like "Keys & Pads" wrote malformed files (multisample-formats#4).
+  - [x] Round robin never cycled: SFZ lacked `seq_length`, Decent Sampler lacked `seqMode`/`seqLength` (multisample-formats#5). A set is every zone with the same key and velocity ranges across the instrument; this is documented on `Zone::round_robin` and reversible.
 - [x] plugin-hostkit, multisample-formats: pin CI to 1.93 so MSRV is checked (multisample-formats#2, plugin-hostkit#1).
 - [x] plugin-hostkit, plugin-render-bridge: run the SDK fixture integration job on macOS (plugin-hostkit#2, plugin-render-bridge#1). This found that hostkit's fixture test could not pass on macOS: `VstInstance::terminate` dispatches to the main thread there, so the test now runs with `harness = false`.
 - [x] plugin-render-bridge: detect a plugin that crashes or hangs during shutdown, with `BridgeRenderer::shutdown` returning the child's exit status (plugin-render-bridge#2).
 
 ### Phase 2: docs and examples
-- [ ] plugin-render-bridge: crate-level docs from README (current top doc says "Audio buffer management, MIDI generation, and WAV writing").
-- [ ] All: crates.io metadata (`keywords`, `categories`, `documentation`, `readme`, `include` for hostkit) and `[package.metadata.docs.rs]`.
+- [x] plugin-render-bridge: crate-level docs (plugin-render-bridge#3), written by hand because the README's relative logo image would break on docs.rs.
+- [x] All: crates.io metadata and `[package.metadata.docs.rs]` (plugin-hostkit#3, plugin-render-bridge#4, autosampler#4, multisample-formats#6). hostkit's `include` is left for the logo decision (B9).
+- [x] All: replace yanked `serde`/`serde_core`/`serde_derive` 1.0.229 and `pin-project-lite` 0.2.17 in `Cargo.lock` (plugin-hostkit#4, plugin-render-bridge#5, multisample-formats#7, autosampler#5).
 - [ ] multisample-formats: `examples/` with build-from-dir → SFZ export.
 - [x] plugin-hostkit: add a `cargo doc` step with `-D warnings` (plugin-hostkit#1). multisample-formats already had one.
-- [ ] plugin-hostkit: document that on macOS the whole `VstInstance` lifecycle, including `terminate` and drop, must run on the main thread or with a serviced main run loop.
+- [x] plugin-hostkit: document the macOS main-thread rule for `terminate` and drop (plugin-hostkit#5).
+- [x] plugin-hostkit: on macOS, `terminate` from a worker with no running main loop now returns an error instead of panicking after marking the instance terminated, and drop keeps the library and host context alive instead of unloading them under a live plugin (plugin-hostkit#6).
 - [ ] All: move CI to `actions/checkout@v5` (Node 20 deprecation warning).
-- [ ] B8: "ship the helper binary" recipe in hostkit and bridge docs.
+- [ ] B8: "ship the helper binary" recipe in hostkit docs (the bridge's crate docs now cover `plugin-renderer` and `find_renderer_bin`).
 - [ ] All: confirm each published tree matches the intended Git ref; make `main` the default branch on multisample-formats.
 - [ ] End-to-end example (C4), after C1/C2 are decided.
+
+### Follow-ups found along the way
+- [ ] plugin-render-bridge: depends on the plugin-hostkit `v0.1.0` tag, so it does not get hostkit's fixes since then until hostkit is re-tagged or published (Matt's release step).
+- [ ] plugin-hostkit: `terminate` still marks the instance terminated before dispatching, so a panic inside the dispatch (a main loop stopping concurrently, or a panicking plugin call) lets drop unload the library under the plugin. Track "released" separately.
+- [ ] plugin-hostkit: dispatch waits, rather than failing, while the main run loop is in a non-default mode (modal or tracking loop).
+- [ ] multisample-formats: SFZ writes names and paths unescaped, so a newline in a name or group label injects opcodes; the 8 XML exporters (through `xml_escape`) and Tonverk TOML pass control characters that those formats forbid.
+- [ ] multisample-formats: `LoopMode::PingPong` is written as SFZ `loop_mode=loop_sustain` ("loop while held"), not ping-pong.
+- [ ] multisample-formats: tuning is truncated to whole cents in six exporters: SFZ, Decent Sampler, Ableton, EXS24, MPC keygroup and TX16Wx.
+- [ ] multisample-formats: other exporters ignore `round_robin` (all takes layer) or pass a bare position (TX16Wx, EXS24, NKI, WAV bundle).
+- [ ] multisamples: the app's note plan counts round robins from 0, while `Zone::round_robin` uses 0 for "not round robin". Line these up before wiring rendered takes into zones.
 
 ### Phase 3: API cleanup (Matt decides the open questions first)
 - [ ] B5 `#[non_exhaustive]` on public enums (cheap; do first).
