@@ -173,17 +173,18 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 Since 2026-12-19 publishing is done through a manual "Publish to crates.io"
 workflow in each repo (`.github/workflows/publish.yml`). It runs only from the
 default branch, always runs `cargo publish --dry-run --locked`, and runs
-`cargo publish --locked` only when started with `dry_run` turned off. It reads
+`cargo publish --locked --no-verify` only when started with `dry_run` turned
+off (the dry run already built the packaged crate). It reads
 the crates.io token from a repository secret named `CARGO_REGISTRY_TOKEN`,
 which Matt adds; the token is never stored anywhere else. Claude starts
-the workflow runs and tags what was published. Each publish is
+the workflow runs. Each publish is
 permanent: a version can be yanked but never replaced or deleted.
 
 1. **plugin-hostkit:** dry run, then publish from `main` (0.2.0 landed in `dc5018f`).
 2. **plugin-render-bridge:** once hostkit 0.2.0 shows on crates.io, open and merge the B1 second-half PR above, then dry run and publish from `main`.
 3. **autosampler:** dry run, then publish from `main` (0.2.0 landed in `19ac76e`).
 4. **multisample-formats:** dry run, then publish from `implement/multisample-formats-plan-72yq` (0.2.0 landed in `678a3a4`).
-5. Tag the commit each run published (the run's `head_sha`) `v0.2.0`.
+5. Optional: tag the commit each run published (the run's `head_sha`) `v0.2.0`.
 
 Autosampler and multisample-formats don't depend on the others and can go in any order.
 
