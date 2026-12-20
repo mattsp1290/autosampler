@@ -1,6 +1,6 @@
 # Sampling toolkit roadmap to the 0.2.0 release
 
-Status as of 2026-12-19 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
+Status as of 2026-12-20 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -22,10 +22,10 @@ the tag (`5e853c8`).
 ## Where things stand
 
 All four crates are at version 0.2.0 with changelogs. Since 2026-12-20 the
-crates are released as `v0.2.0` Git tags with GitHub releases instead of
-being published to crates.io, and users depend on the tags (see "Release
-steps" below). The render bridge depends on plugin-hostkit's `v0.2.0` tag. The
-open questions were decided on 2026-12-19 (see "Decisions").
+crates are being released as `v0.2.0` Git tags with GitHub releases instead
+of being published to crates.io, and users depend on the tags (see "Release
+steps" below). The render bridge switches from a plugin-hostkit revision to
+hostkit's `v0.2.0` tag once that tag exists. The open questions were decided on 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
 
@@ -99,10 +99,11 @@ is no longer the target (2026-12-20), so B1 and B7 are resolved by Git tags.
 ## macOS (Matt's M4)
 
 All four crates run CI on `macos-latest` (Apple silicon), and both integration
-workflows build the Steinberg SDK fixture instrument and run it on macOS. docs.rs
-builds `aarch64-apple-darwin` first for autosampler, hostkit and the bridge (set in `[package.metadata.docs.rs]`;
-multisample-formats has no platform code),
-so macOS-only items such as the Cocoa editor path appear in the published docs.
+workflows build the Steinberg SDK fixture instrument and run it on macOS.
+`[package.metadata.docs.rs]` lists `aarch64-apple-darwin` first for autosampler,
+hostkit and the bridge, so docs.rs would show macOS-only items such as the Cocoa
+editor path if the crates were ever published; locally, `cargo doc` on a Mac
+shows them.
 
 ## Plan
 
@@ -174,7 +175,8 @@ in `Cargo.toml`, plus a GitHub release whose notes are that version's
 CHANGELOG section. Users depend on the tag:
 `autosampler = { git = "https://github.com/mattsp1290/autosampler", tag = "v0.2.0" }`.
 The crates.io publish workflows were removed; `cargo package --locked` stays in
-CI so the packages remain publishable if that changes. Claude pushes the tags
+CI for autosampler, multisample-formats and plugin-hostkit, so those stay
+publishable if that changes (the bridge can't package while it depends on Git). Claude pushes the tags
 and creates the releases.
 
 1. **plugin-hostkit:** tag `v0.2.0` first, because the render bridge depends on it.
