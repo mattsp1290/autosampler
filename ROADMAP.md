@@ -157,7 +157,7 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] Platforms: macOS and Linux supported, Windows not, stated in the README for autosampler#11 (its crate docs are the README) and in the README and crate docs for plugin-hostkit#11 and plugin-render-bridge#8.
 - [x] B7 version 0.2.0, changelogs and install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9); on 2026-12-20 install steps moved to Git tags, then to pinned commits (`rev`) when tag pushes were refused.
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
-- [ ] B1, second half: point the bridge at plugin-hostkit's 0.2.0 release commit.
+- [x] B1, second half: the bridge depends on plugin-hostkit's 0.2.0 release commit `2373022` (plugin-render-bridge#12).
 
 ### Left for after 0.2.0
 - [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
@@ -185,7 +185,7 @@ package while it depends on Git).
 | plugin-hostkit | `2373022791629214c2a062cf551cebc46d65421b` | `main` |
 | autosampler | `107ddf155404911091723cc070884294d3aabd66` | `main` |
 | multisample-formats | `92dc4e2bf1111c78f923562f34b91461277e32de` | `implement/multisample-formats-plan-72yq` |
-| plugin-render-bridge | after its hostkit dependency moves to the hostkit commit above | `main` |
+| plugin-render-bridge | `f5e9109ea957820cda7f6f317ac71429b8e61a6c` | `main` |
 
 Example: `autosampler = { git = "https://github.com/mattsp1290/autosampler", rev = "107ddf155404911091723cc070884294d3aabd66" }`.
 
