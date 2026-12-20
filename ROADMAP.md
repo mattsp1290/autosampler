@@ -63,7 +63,8 @@ This table is the 2026-12-18 snapshot, when the first release was planned as
 0.1; see "Phase 3" and "Decisions" for how each was resolved.
 
 These stopped `cargo publish` or would have made a 0.1 we regret. crates.io
-is no longer the target (2026-12-20), so B1 and B7 are resolved by Git tags.
+is no longer the target (2026-12-20), so B1 and B7 are resolved by pinned-commit
+releases.
 
 | # | Repo | Blocker | Why it matters |
 | --- | --- | --- | --- |
@@ -154,7 +155,7 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] B3/B4 SoundFont 2, Ableton, MPC, Bitwig, Kontakt, Korg and OP-XY marked experimental with `ExportFormat::is_experimental()`, and the five unregistered exporters documented as experimental; `extension()` now names the file actually written (multisample-formats#14).
 - [x] C2 `_rrN` names parse (`naming::parse_rendered_filename`), `build_instrument_from_dir` reads round-robin takes, and exporters without round robin keep one take per set (multisample-formats#15). C1: `BitDepth` stays separate in each crate for 0.x.
 - [x] Platforms: macOS and Linux supported, Windows not, stated in the README for autosampler#11 (its crate docs are the README) and in the README and crate docs for plugin-hostkit#11 and plugin-render-bridge#8.
-- [x] B7 version 0.2.0, changelogs and install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9); install steps switched to the `v0.2.0` Git tags on 2026-12-20.
+- [x] B7 version 0.2.0, changelogs and install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9); on 2026-12-20 install steps moved to Git tags, then to pinned commits (`rev`) when tag pushes were refused.
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
 - [ ] B1, second half: point the bridge at plugin-hostkit's 0.2.0 release commit.
 
@@ -170,10 +171,11 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 ### Release steps
 Since 2026-12-20 a release is a commit on the default branch whose
 `Cargo.toml` has the new version. Each README gives the `rev` to pin and each
-CHANGELOG names the commit. There are no Git tags or GitHub releases: this
+CHANGELOG names the commit. There are no 0.2.0 Git tags or GitHub releases: this
 environment can push branches but GitHub refuses its tag pushes and release
-creation. Matt can add `v0.2.0` tags at the commits below at any time; nothing
-depends on them. The crates.io publish workflows were removed.
+creation. The owner can add `v0.2.0` tags at the commits below at any time; nothing
+depends on them. The crates.io publish workflows were removed
+(plugin-render-bridge#12 for the bridge).
 `cargo package --locked` stays in CI for autosampler, multisample-formats and
 plugin-hostkit, so those stay publishable if that changes (the bridge can't
 package while it depends on Git).
