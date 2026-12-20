@@ -5,13 +5,13 @@ silence boundaries for trimming. Extracted from `multisamples` revision
 `a2207788282cf943d9d12cfeab63b4897af808b2`, without its application dependencies.
 MIT licensed. The API is unstable and may change before 1.0.
 
-```sh
-cargo add autosampler
+```toml
+[dependencies]
+autosampler = { git = "https://github.com/mattsp1290/autosampler", tag = "v0.2.0" }
 ```
 
-This works once 0.2.0 is on crates.io. Until then, depend on the Git repository:
-`autosampler = { git = "https://github.com/mattsp1290/autosampler" }`. Changes
-since the `v0.1.0` Git tag are listed in [CHANGELOG.md](https://github.com/mattsp1290/autosampler/blob/main/CHANGELOG.md).
+Releases are Git tags; the crate is not on crates.io. Changes since the
+`v0.1.0` tag are listed in [CHANGELOG.md](https://github.com/mattsp1290/autosampler/blob/main/CHANGELOG.md).
 
 ```rust,no_run
 use std::{path::Path, time::Duration};

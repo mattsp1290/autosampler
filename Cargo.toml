@@ -6,7 +6,6 @@ rust-version = "1.93"
 license = "MIT"
 description = "MIDI-driven hardware audio recording and silence boundary detection"
 repository = "https://github.com/mattsp1290/autosampler"
-documentation = "https://docs.rs/autosampler"
 readme = "README.md"
 keywords = ["sampling", "midi", "audio", "recording", "synthesizer"]
 categories = ["multimedia::audio", "hardware-support"]
