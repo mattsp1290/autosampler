@@ -21,11 +21,10 @@ the tag (`5e853c8`).
 
 ## Where things stand
 
-All four crates are at version 0.2.0 with changelogs. Since 2026-12-20 the
-crates are being released as `v0.2.0` Git tags with GitHub releases instead
-of being published to crates.io, and users depend on the tags (see "Release
-steps" below). The render bridge switches from a plugin-hostkit revision to
-hostkit's `v0.2.0` tag once that tag exists. The open questions were decided on 2026-12-19 (see "Decisions").
+All four crates are at version 0.2.0 with changelogs. Since 2026-12-20 each
+release is a pinned commit instead of a crates.io release, and users depend
+on it with `rev` (see "Release steps" below). The render bridge depends on
+plugin-hostkit's 0.2.0 commit. The open questions were decided on 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
 
@@ -157,7 +156,7 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] Platforms: macOS and Linux supported, Windows not, stated in the README for autosampler#11 (its crate docs are the README) and in the README and crate docs for plugin-hostkit#11 and plugin-render-bridge#8.
 - [x] B7 version 0.2.0, changelogs and install steps (autosampler#13, multisample-formats#17, plugin-hostkit#13, plugin-render-bridge#9); install steps switched to the `v0.2.0` Git tags on 2026-12-20.
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
-- [ ] B1, second half: point the bridge at plugin-hostkit's `v0.2.0` tag instead of a revision, once that tag exists.
+- [ ] B1, second half: point the bridge at plugin-hostkit's 0.2.0 release commit.
 
 ### Left for after 0.2.0
 - [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
@@ -169,25 +168,30 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
 ### Release steps
-Since 2026-12-20 releases are Git tags, not crates.io. Each release is an
-annotated `vX.Y.Z` tag at the tip of the default branch, matching the version
-in `Cargo.toml`, plus a GitHub release whose notes are that version's
-CHANGELOG section. Users depend on the tag:
-`autosampler = { git = "https://github.com/mattsp1290/autosampler", tag = "v0.2.0" }`.
-The crates.io publish workflows were removed; `cargo package --locked` stays in
-CI for autosampler, multisample-formats and plugin-hostkit, so those stay
-publishable if that changes (the bridge can't package while it depends on Git). Claude pushes the tags
-and creates the releases.
+Since 2026-12-20 a release is a commit on the default branch whose
+`Cargo.toml` has the new version. Each README gives the `rev` to pin and each
+CHANGELOG names the commit. There are no Git tags or GitHub releases: this
+environment can push branches but GitHub refuses its tag pushes and release
+creation. Matt can add `v0.2.0` tags at the commits below at any time; nothing
+depends on them. The crates.io publish workflows were removed.
+`cargo package --locked` stays in CI for autosampler, multisample-formats and
+plugin-hostkit, so those stay publishable if that changes (the bridge can't
+package while it depends on Git).
 
-1. **plugin-hostkit:** tag `v0.2.0` first, because the render bridge depends on it.
-2. **autosampler** and **multisample-formats:** tag `v0.2.0` (formats at the tip of `implement/multisample-formats-plan-72yq`), in either order.
-3. **plugin-render-bridge:** switch its hostkit dependency to the `v0.2.0` tag, then tag `v0.2.0`.
+| Crate | 0.2.0 commit | Branch |
+| --- | --- | --- |
+| plugin-hostkit | `2373022791629214c2a062cf551cebc46d65421b` | `main` |
+| autosampler | `107ddf155404911091723cc070884294d3aabd66` | `main` |
+| multisample-formats | `92dc4e2bf1111c78f923562f34b91461277e32de` | `implement/multisample-formats-plan-72yq` |
+| plugin-render-bridge | after its hostkit dependency moves to the hostkit commit above | `main` |
+
+Example: `autosampler = { git = "https://github.com/mattsp1290/autosampler", rev = "107ddf155404911091723cc070884294d3aabd66" }`.
 
 ## Decisions (2026-12-19)
 
 1. **SF2 and descriptor-only exporters (B3, B4):** kept in 0.2.0, marked experimental; `extension()` describes the file actually written.
 2. **Shared types (C1, C2):** no new crate. `_rrN` names parse beside the existing names; `BitDepth` stays per crate for 0.x.
-3. **Version number:** the release is 0.2.0, so the `v0.1.0` Git tags keep their meaning. (2026-12-20: released as Git tags, not on crates.io.)
+3. **Version number:** the release is 0.2.0, so the `v0.1.0` Git tags keep their meaning. (2026-12-20: released as pinned commits, not on crates.io.)
 4. **VST Compatible logo:** removed until Steinberg's logo terms are checked.
 5. **Windows:** 0.x supports macOS and Linux only.
 
