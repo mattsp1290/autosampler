@@ -1,6 +1,6 @@
 # Publication audit — autosampler
 
-> 2026-12-20: 0.2.0 is released as the `v0.2.0` Git tag and is not published to crates.io. The release record below is historical. See CHANGELOG.md for changes since this audit.
+> 2026-12-20: 0.2.0 is released as commit `107ddf1` (no Git tag) and is not published to crates.io. The release record below is historical. See CHANGELOG.md for changes since this audit.
 
 Plan: autosampler-plan-ham7, gates L3 and L5. Prepared 2026-10-04.
 

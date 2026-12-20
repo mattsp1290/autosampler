@@ -7,10 +7,11 @@ MIT licensed. The API is unstable and may change before 1.0.
 
 ```toml
 [dependencies]
-autosampler = { git = "https://github.com/mattsp1290/autosampler", tag = "v0.2.0" }
+autosampler = { git = "https://github.com/mattsp1290/autosampler", rev = "107ddf155404911091723cc070884294d3aabd66" }
 ```
 
-Releases are Git tags; the crate is not on crates.io. Changes since the
+0.2.0 is commit `107ddf1` on `main`; releases are pinned commits, with no
+Git tag or crates.io release. Changes since the
 `v0.1.0` tag are listed in [CHANGELOG.md](https://github.com/mattsp1290/autosampler/blob/main/CHANGELOG.md).
 
 ```rust,no_run
