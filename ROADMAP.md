@@ -21,10 +21,10 @@ the tag (`5e853c8`).
 
 ## Where things stand
 
-All four crates are at version 0.2.0 with changelogs. Since 2026-12-20 each
+autosampler is at version 0.2.0 and the other three crates are at 0.2.1, all with changelogs. Since 2026-12-20 each
 release is a pinned commit instead of a crates.io release, and users depend
 on it with `rev` (see "Release steps" below). The render bridge depends on
-plugin-hostkit's 0.2.0 commit. The open questions were decided on 2026-12-19 (see "Decisions").
+plugin-hostkit's 0.2.1 commit. The open questions were decided on 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
 
@@ -159,6 +159,11 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
 - [x] B1, second half: the bridge depends on plugin-hostkit's 0.2.0 release commit `2373022` (plugin-render-bridge#12).
 
+### 0.2.1 (2026-12-31)
+- [x] plugin-hostkit: `.vstpreset` files are read by their chunk list. Before, the controller state and the list itself reached the plug-in as component state (plugin-hostkit#18).
+- [x] multisample-formats: a re-export under the same name replaces the old audio, and a missing sample is an error (multisample-formats#22).
+- [x] plugin-render-bridge: depends on plugin-hostkit 0.2.1 (plugin-render-bridge#14).
+
 ### Left for after 0.2.0
 - [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
 - [ ] multisample-formats: SFZ `group_label` can still hold `/*` or `#include`; leading and trailing spaces in sample paths are not handled.
@@ -180,12 +185,17 @@ depends on them. The crates.io publish workflows were removed
 plugin-hostkit, so those stay publishable if that changes (the bridge can't
 package while it depends on Git).
 
-| Crate | 0.2.0 commit | Branch |
-| --- | --- | --- |
-| plugin-hostkit | `2373022791629214c2a062cf551cebc46d65421b` | `main` |
-| autosampler | `107ddf155404911091723cc070884294d3aabd66` | `main` |
-| multisample-formats | `92dc4e2bf1111c78f923562f34b91461277e32de` | `implement/multisample-formats-plan-72yq` |
-| plugin-render-bridge | `f5e9109ea957820cda7f6f317ac71429b8e61a6c` | `main` |
+| Crate | Version | Commit | Branch |
+| --- | --- | --- | --- |
+| plugin-hostkit | 0.2.1 | `7751034f42aa8b71310a91199f5a3c795b34d2b5` | `main` |
+| autosampler | 0.2.0 | `107ddf155404911091723cc070884294d3aabd66` | `main` |
+| multisample-formats | 0.2.1 | `51b6dad5b241ea144752fa0490653e393e2db972` | `implement/multisample-formats-plan-72yq` |
+| plugin-render-bridge | 0.2.1 | `b54c246d0a42e31542cc0db95a40e6b3fffc12e1` | `main` |
+
+The 0.2.0 commits of the crates now at 0.2.1 were hostkit
+`2373022791629214c2a062cf551cebc46d65421b`, formats
+`92dc4e2bf1111c78f923562f34b91461277e32de` and bridge
+`f5e9109ea957820cda7f6f317ac71429b8e61a6c`.
 
 Example: `autosampler = { git = "https://github.com/mattsp1290/autosampler", rev = "107ddf155404911091723cc070884294d3aabd66" }`.
 
