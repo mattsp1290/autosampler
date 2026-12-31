@@ -1,6 +1,6 @@
 # Sampling toolkit roadmap to the 0.2.0 release
 
-Status as of 2026-12-20 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
+Status as of 2026-12-31 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,8 @@ the tag (`5e853c8`).
 
 ## Where things stand
 
-autosampler is at version 0.2.0 and the other three crates are at 0.2.1, all with changelogs. Since 2026-12-20 each
+autosampler is at version 0.2.0 and the other three crates are at 0.2.1, all
+with changelogs. Since 2026-12-20 each
 release is a pinned commit instead of a crates.io release, and users depend
 on it with `rev` (see "Release steps" below). The render bridge depends on
 plugin-hostkit's 0.2.1 commit. The open questions were decided on 2026-12-19 (see "Decisions").
@@ -160,8 +161,8 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] B1, second half: the bridge depends on plugin-hostkit's 0.2.0 release commit `2373022` (plugin-render-bridge#12).
 
 ### 0.2.1 (2026-12-31)
-- [x] plugin-hostkit: `.vstpreset` files are read by their chunk list. Before, the controller state and the list itself reached the plug-in as component state (plugin-hostkit#18).
-- [x] multisample-formats: a re-export under the same name replaces the old audio, and a missing sample is an error (multisample-formats#22).
+- [x] plugin-hostkit: `.vstpreset` files are read by their chunk list. Before, the controller state, metadata and the list itself were returned as component state (plugin-hostkit#18).
+- [x] multisample-formats: a re-export under the same name replaces the old audio, and a missing sample is an error for every format that copies samples (multisample-formats#22).
 - [x] plugin-render-bridge: depends on plugin-hostkit 0.2.1 (plugin-render-bridge#14).
 
 ### Left for after 0.2.0
@@ -176,10 +177,10 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 ### Release steps
 Since 2026-12-20 a release is a commit on the default branch whose
 `Cargo.toml` has the new version. Each README gives the `rev` to pin and each
-CHANGELOG names the commit. There are no 0.2.0 Git tags or GitHub releases: this
+CHANGELOG names the commit. There are no 0.2.x Git tags or GitHub releases: this
 environment can push branches but GitHub refuses its tag pushes and release
-creation. The owner can add `v0.2.0` tags at the commits below at any time; nothing
-depends on them. The crates.io publish workflows were removed
+creation. The owner can add tags at any time, each named for the version its
+commit is listed with below; nothing depends on them. The crates.io publish workflows were removed
 (plugin-render-bridge#12 for the bridge).
 `cargo package --locked` stays in CI for autosampler, multisample-formats and
 plugin-hostkit, so those stay publishable if that changes (the bridge can't
