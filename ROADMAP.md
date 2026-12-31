@@ -51,8 +51,8 @@ Two ways to get audio, one way to package it:
    MPC keygroup, Ableton, and so on.
 
 All four were extracted from multisamples revision `a220778` on 2026-10-03/04,
-with publication audits, CI on GitHub Actions and Git tags. The app already
-depends on the four tags, so it is the real-world integration test.
+with publication audits, CI on GitHub Actions and Git tags. The app
+depends on the pinned release commits, so it is the real-world integration test.
 
 What does not exist yet: anything that joins the pieces outside the private app.
 No example joins the crates end to end (render → WAV dir → instrument → export), and the crates each carry their own
@@ -164,6 +164,7 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] plugin-hostkit: `.vstpreset` files are read by their chunk list. Before, the controller state, metadata and the list itself were returned as component state (plugin-hostkit#18).
 - [x] multisample-formats: a re-export under the same name replaces the old audio, and a missing sample is an error for every format that copies samples (multisample-formats#22).
 - [x] plugin-render-bridge: depends on plugin-hostkit 0.2.1 (plugin-render-bridge#14).
+- [x] multisamples: the app moved from the `v0.1.0` tags to these commits (multisamples#55). It builds and its tests pass on Linux; no commercial plug-in or sampler was tried.
 
 ### Left for after 0.2.0
 - [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
@@ -171,7 +172,7 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [ ] multisample-formats: make `main` the default branch again (it has diverged from `implement/multisample-formats-plan-72yq`).
 - [ ] plugin-hostkit: dispatch waits while the main run loop is in a non-default mode.
 - [ ] C3 document which silence trimming to use for rendered plugin audio; C4 end-to-end example (bridge → WAV dir → instrument → SFZ).
-- [ ] multisamples: when the app moves to 0.2.0 it sees the new `extension()` values and round-robin builder, and its 0-based round-robin count needs lining up with `Zone::round_robin`.
+- [ ] multisamples: the app's 0-based round-robin count needs lining up with `Zone::round_robin` before it records several takes per note.
 - [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
 ### Release steps
