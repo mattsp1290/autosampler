@@ -1,6 +1,6 @@
 # Sampling toolkit roadmap to the 0.2.0 release
 
-Status as of 2026-12-20 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
+Status as of 2026-12-31 (plan checklist updated as PRs merge; survey tables, audited refs and the blocker table are the 2026-12-18 snapshot). Covers five repositories:
 
 | Repo | Kind | Lines of Rust (src) | Tests | Git tag |
 | --- | --- | --- | --- | --- |
@@ -21,10 +21,11 @@ the tag (`5e853c8`).
 
 ## Where things stand
 
-All four crates are at version 0.2.0 with changelogs. Since 2026-12-20 each
+autosampler is at version 0.2.0 and the other three crates are at 0.2.1, all
+with changelogs. Since 2026-12-20 each
 release is a pinned commit instead of a crates.io release, and users depend
 on it with `rev` (see "Release steps" below). The render bridge depends on
-plugin-hostkit's 0.2.0 commit. The open questions were decided on 2026-12-19 (see "Decisions").
+plugin-hostkit's 0.2.1 commit. The open questions were decided on 2026-12-19 (see "Decisions").
 
 ## How the pieces fit together
 
@@ -50,8 +51,8 @@ Two ways to get audio, one way to package it:
    MPC keygroup, Ableton, and so on.
 
 All four were extracted from multisamples revision `a220778` on 2026-10-03/04,
-with publication audits, CI on GitHub Actions and Git tags. The app already
-depends on the four tags, so it is the real-world integration test.
+with publication audits, CI on GitHub Actions and Git tags. The app
+depends on the pinned release commits, so it is the real-world integration test.
 
 What does not exist yet: anything that joins the pieces outside the private app.
 No example joins the crates end to end (render → WAV dir → instrument → export), and the crates each carry their own
@@ -159,33 +160,44 @@ Since 2026-12-19 the Phase 3 decisions are made in this plan (see "Decisions").
 - [x] B1, first half: the bridge depends on `plugin-hostkit = { version = "0.2", git, rev }` at hostkit 0.2.0 (plugin-render-bridge#9).
 - [x] B1, second half: the bridge depends on plugin-hostkit's 0.2.0 release commit `2373022` (plugin-render-bridge#12).
 
+### 0.2.1 (2026-12-31)
+- [x] plugin-hostkit: `.vstpreset` files are read by their chunk list. Before, the controller state, metadata and the list itself were returned as component state (plugin-hostkit#18).
+- [x] multisample-formats: a re-export under the same name replaces the old audio, and a missing sample is an error for every format that copies samples (multisample-formats#22).
+- [x] plugin-render-bridge: depends on plugin-hostkit 0.2.1 (plugin-render-bridge#14).
+- [x] multisamples: the app moved from the `v0.1.0` tags to these commits (multisamples#55). It builds and its tests pass on Linux; no commercial plug-in or sampler was tried.
+
 ### Left for after 0.2.0
 - [ ] multisample-formats: TX16Wx, EXS24, NKI and the WAV bundle pass a bare round-robin position instead of a set; export_single copies unreferenced take WAVs into the samples folder.
 - [ ] multisample-formats: SFZ `group_label` can still hold `/*` or `#include`; leading and trailing spaces in sample paths are not handled.
 - [ ] multisample-formats: make `main` the default branch again (it has diverged from `implement/multisample-formats-plan-72yq`).
 - [ ] plugin-hostkit: dispatch waits while the main run loop is in a non-default mode.
 - [ ] C3 document which silence trimming to use for rendered plugin audio; C4 end-to-end example (bridge → WAV dir → instrument → SFZ).
-- [ ] multisamples: when the app moves to 0.2.0 it sees the new `extension()` values and round-robin builder, and its 0-based round-robin count needs lining up with `Zone::round_robin`.
+- [ ] multisamples: the app's 0-based round-robin count needs lining up with `Zone::round_robin` before it records several takes per note.
 - [ ] CI: one job without `--locked`, to catch breakage from new dependency releases.
 
 ### Release steps
 Since 2026-12-20 a release is a commit on the default branch whose
 `Cargo.toml` has the new version. Each README gives the `rev` to pin and each
-CHANGELOG names the commit. There are no 0.2.0 Git tags or GitHub releases: this
+CHANGELOG names the commit. There are no 0.2.x Git tags or GitHub releases: this
 environment can push branches but GitHub refuses its tag pushes and release
-creation. The owner can add `v0.2.0` tags at the commits below at any time; nothing
-depends on them. The crates.io publish workflows were removed
+creation. The owner can add tags at any time, each named for the version its
+commit is listed with below; nothing depends on them. The crates.io publish workflows were removed
 (plugin-render-bridge#12 for the bridge).
 `cargo package --locked` stays in CI for autosampler, multisample-formats and
 plugin-hostkit, so those stay publishable if that changes (the bridge can't
 package while it depends on Git).
 
-| Crate | 0.2.0 commit | Branch |
-| --- | --- | --- |
-| plugin-hostkit | `2373022791629214c2a062cf551cebc46d65421b` | `main` |
-| autosampler | `107ddf155404911091723cc070884294d3aabd66` | `main` |
-| multisample-formats | `92dc4e2bf1111c78f923562f34b91461277e32de` | `implement/multisample-formats-plan-72yq` |
-| plugin-render-bridge | `f5e9109ea957820cda7f6f317ac71429b8e61a6c` | `main` |
+| Crate | Version | Commit | Branch |
+| --- | --- | --- | --- |
+| plugin-hostkit | 0.2.1 | `7751034f42aa8b71310a91199f5a3c795b34d2b5` | `main` |
+| autosampler | 0.2.0 | `107ddf155404911091723cc070884294d3aabd66` | `main` |
+| multisample-formats | 0.2.1 | `51b6dad5b241ea144752fa0490653e393e2db972` | `implement/multisample-formats-plan-72yq` |
+| plugin-render-bridge | 0.2.1 | `b54c246d0a42e31542cc0db95a40e6b3fffc12e1` | `main` |
+
+The 0.2.0 commits of the crates now at 0.2.1 were hostkit
+`2373022791629214c2a062cf551cebc46d65421b`, formats
+`92dc4e2bf1111c78f923562f34b91461277e32de` and bridge
+`f5e9109ea957820cda7f6f317ac71429b8e61a6c`.
 
 Example: `autosampler = { git = "https://github.com/mattsp1290/autosampler", rev = "107ddf155404911091723cc070884294d3aabd66" }`.
 
